@@ -2,7 +2,7 @@
 import {useState} from 'react'
 import dynamic from 'next/dynamic'
 import {ArrowLeft,ArrowRight,BookOpen,Check,ClipboardList,Flag,MapPin,Radio} from 'lucide-react'
-import {games,type GameId,type Play,type Rating} from '@/lib/engine'
+import {games,type GameId,type Play} from '@/lib/engine'
 import {missions,fieldPoint,type Station} from '@/lib/missions'
 import {fieldCampaign,type FieldChoice} from '@/lib/field-campaign'
 import MissionPanels from './MissionPanels'
@@ -10,8 +10,8 @@ import Reflection,{type Reflect} from './Reflection'
 import MicroGame from './MicroGame'
 import CircuitGame from './CircuitGame'
 import CareGame from './CareGame'
-import type {Action,Friction} from '@/lib/play-signals'
-import {Dialog,Meter} from './UI'
+import type {Action} from '@/lib/play-signals'
+import {Dialog} from './UI'
 
 const RoomStage=dynamic(()=>import('./RoomStage'),{ssr:false,loading:()=> <div className="room-stage room-loading">Abriendo la sala…</div>})
 const emptyItems:NonNullable<(typeof fieldCampaign.J1.steps)[number]['tokens']>=[]
@@ -36,6 +36,7 @@ function Room({id,career,next,decide}:RoomProps){
   const target=meta.stations.find(s=>s.id===step.station)||field
   const result=ending?campaign.outcomes[ending]:undefined
   const counted=new Set(log.map(l=>l.title)).size
+  const pendingItem=step.tokens?.find(token=>!stock.includes(token.id))
   const alt=(id==='J4'&&['C35','C40'].includes(career))||(id==='J1'&&career==='C09')||(id==='J2'&&['C07','C10','C25'].includes(career))
 
   function take(item:string){setStock(current=>current.includes(item)?current.filter(x=>x!==item):[...current,item])}
@@ -61,7 +62,7 @@ function Room({id,career,next,decide}:RoomProps){
     <div className="mission-heading"><div className="mission-label"><Radio size={15}/> {meta.field} <span className="pov-role">{campaign.role}</span></div><h1>{game.title}<i>.</i></h1><p>{campaign.briefing}</p></div>
     <RoomStage id={id} target={target} active={stage==='field'&&!result} assisted={assisted} progress={counted} effect={stepId} objects={step.tokens||emptyItems} picked={stock} take={take} open={()=>setStage('task')}/>
     <div className="mission-deck pov-deck">
-      <div className="mission-objective"><span className="mission-marker"><MapPin size={19}/></span><div><span>{result?'MISIÓN COMPLETADA':'OBJETIVO ACTUAL'}</span><p>{result?result.title:step.title}</p></div></div>
+      <div className="mission-objective"><span className="mission-marker"><MapPin size={19}/></span><div><span>{result?'MISIÓN COMPLETADA':`PASO ${counted+1} DE 6`}</span><p>{result?result.title:step.title}</p></div></div>
       <div className="mission-tools"><button className="sim-quiet" onClick={()=>setStage(result?'result':'journal')}><BookOpen size={15}/> {result?'Ver cierre':'Bitácora'}</button></div>
       <div className="pov-objective-log"><p>{result?result.activity:step.tokens?.length?`Objetos: ${stock.length}/${step.tokens.length} · ${step.cue}`:step.cue}</p><span>{counted} {counted===1?'acción registrada':'acciones registradas'}</span></div>
       <div className="pov-help">
@@ -69,7 +70,7 @@ function Room({id,career,next,decide}:RoomProps){
         <button className="sim-quiet" onClick={()=>setAssisted(!assisted)} aria-pressed={assisted}>Acceso sin caminar</button>
       </div>
     </div>
-    <div className="mission-footer"><span>Situación ficticia</span>{result?<span>¿Qué actividad repetirías?</span>:<span>Camina hasta el punto marcado.</span>}</div>
+    <div className="mission-footer"><span>Situación ficticia</span>{result&&<span>¿Qué actividad repetirías?</span>}</div>
 
     {stage==='keyboard'&&<Dialog title="Cómo moverte" close={()=>setStage('field')} className="sim-dialog">
       <p>En computadora, usa W, A, S y D para caminar.</p>
@@ -93,8 +94,9 @@ function Room({id,career,next,decide}:RoomProps){
       <span className="field-station"><ClipboardList size={15}/> {target.label}</span><p>{step.cue}</p>
       {step.evidence&&<p className="field-evidence">{step.evidence}</p>}
       {step.tokens?.length? <div className="field-objects" aria-label="Objetos de la estación">
-        {step.tokens.map(token=><button className="field-object" key={token.id} aria-pressed={stock.includes(token.id)} disabled={Boolean(chosen)} onClick={()=>take(token.id)}><span className={'object-icon object-'+(step.verb||'inspect')} aria-hidden="true"/><span>{token.label}</span>{stock.includes(token.id)&&<Check size={15}/>}</button>)}
+        {step.tokens.map(token=><button className="field-object" data-next={pendingItem?.id===token.id} key={token.id} aria-pressed={stock.includes(token.id)} disabled={Boolean(chosen)} onClick={()=>take(token.id)}><span className={'object-icon object-'+(step.verb||'inspect')} aria-hidden="true"/><span>{token.label}</span>{stock.includes(token.id)&&<Check size={15}/>}</button>)}
       </div>:null}
+      {!chosen&&<p className="field-next" role="status">{pendingItem?`Toca ${pendingItem.label} para recogerlo.`:step.choices.length===1?'Todo listo. Toca la acción marcada.':'Compara las opciones y elige cómo continuar.'}</p>}
       {!chosen?<><div className="sim-choices">{step.choices.map(c=><button key={c.id} onClick={()=>pick(c)} disabled={c.requiredTokens?.some(id=>!stock.includes(id))}>{c.label}<ArrowRight size={15}/></button>)}</div>
         <button className="sim-quiet" onClick={()=>setHint(!hint)} aria-expanded={hint}>{hint?'Ocultar pista':'Pedir una pista'}</button>{hint&&<p className="field-hint">{step.hint}</p>}</>:<>
         <div className="sim-signal" role="status"><p>{chosen.feedback}</p></div>
@@ -109,19 +111,12 @@ function Room({id,career,next,decide}:RoomProps){
   </section>
 }
 
-export default function GameRunner({playlist,career,explainStart,done,back,decide,finish}:{playlist:GameId[];career:string;explainStart:boolean;done:(p:Play,last:boolean)=>void;back:()=>void;decide:()=>void;finish:()=>void}){
-  const [position,setPosition]=useState(0)
-  const id=playlist[position]
-  function next(rating:Rating,skipped=false,focus?:string,actions?:Action[],friction?:Friction){
-    const last=position===playlist.length-1
-    done({id,rating,conduct:skipped?0:.5,skipped,focus,actions,friction},last)
-    if(!last){setPosition(position+1);window.scrollTo({top:0,behavior:'instant'})}
+export default function GameRunner({id,career,done,back,decide}:{id:GameId;career:string;done:(p:Play)=>void;back:()=>void;decide:()=>void}){
+  const next:Reflect=(rating,skipped=false,focus,actions,friction)=>{
+    done({id,rating,conduct:skipped?0:.5,skipped,focus,actions,friction})
   }
-  const recommended=position===0&&explainStart
   return <main className="shell mission-shell">
-    <div className="mission-nav"><button className="quiet" onClick={back}><ArrowLeft size={17}/> Volver</button><span className="eyebrow">MISIÓN {position+1} / {playlist.length}</span><div className="mission-exits">{position>0&&<button className="quiet" onClick={finish}>Ver mis caminos</button>}<button className="quiet" onClick={()=>next(.5,true)}>Saltar</button></div></div>
-    <Meter step={position} total={playlist.length}/>
-    {recommended&&<p className="mission-recommended">Empezamos por una misión cercana a lo que marcaste.</p>}
+    <div className="mission-nav"><button className="quiet" onClick={back}><ArrowLeft size={17}/> Volver a los retos</button><button className="quiet" onClick={()=>next(.5,true)}>Saltar</button></div>
     {id==='J4'?<Room key={id} id={id} career={career} next={next} decide={decide}/>
       :id==='J2'?<CircuitGame key={id} career={career} next={next} decide={decide}/>
       :id==='J6'?<CareGame key={id} career={career} next={next} decide={decide}/>

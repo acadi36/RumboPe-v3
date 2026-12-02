@@ -2,6 +2,7 @@ import {actionEvidence,observedActions,type Action,type Friction} from './play-s
 import data from './catalog.json'
 import gameData from './games.json'
 import classData from '../data/clases.json'
+import type {Institution,TuitionBand} from './casting-choices'
 
 export const roleIds = ['glitch','crafter','creator','carry','support','lore'] as const
 export const courses = ['Matemática','Comunicación','Ciencia y Tecnología','Ciencias Sociales','Inglés','Arte y Cultura','Educación para el Trabajo'] as const
@@ -15,7 +16,7 @@ export type Note = 'AD'|'A'|'B'|'C'|null
 export type Rating = 0|0.5|1
 export type GameId = 'J1'|'J2'|'J3'|'J4'|'J5'|'J6'
 export type Play = {id:GameId; rating:Rating; conduct:number; focus?:string; skipped?:boolean; actions?:Action[]; friction?:Friction}
-export type Session = {alias:string; grade:'4'|'5'; notes:Partial<Record<Course,Note>>; budget:number|null; preference:Preference; early:boolean; concern:Concern; inMind:string; vibes:Role[]; chips:string[]; plays:Play[]; decisions:number}
+export type Session = {alias:string; grade:'4'|'5'; notes:Partial<Record<Course,Note>>; budget:number|null; tuitionBand:TuitionBand|null; institution:Institution; preference:Preference; early:boolean; concern:Concern; inMind:string[]; vibes:Role[]; chips:string[]; plays:Play[]; decisions:number}
 type Career = Omit<(typeof data)[number],'principal'|'secundaria'> & {principal:Role; secundaria:Role|null}
 type Game = {id:GameId; title:string; intro:string; asset:string; mechanic:string; weights:Partial<Record<Role,number>>; tags:string[]; example:string; signals:string[]; careers:string[]; related:string[]}
 export const catalog = data as Career[]
@@ -28,8 +29,8 @@ export const visuals:Record<Role,{color:string;asset:string}> = {
   carry:{color:'#f5cd74',asset:'trophy'},support:{color:'#a6d9a5',asset:'heart'},lore:{color:'#9ad6e6',asset:'search'}
 }
 export const outside: Record<string,string[]> = {'Estadística':['C02','C18'],'Pastelería':['C35'],'Cocina':['C35'],'Docencia':['C23'],'Educación física':['C23'],'Agronomía':['C09'],'Biología':['C09'],'Veterinaria':['C09'],'Música':['C22'],'Aviación':[],'Aviación comercial':[],'Piloto':[],'Telecomunicaciones':['C05','C28'],'Farmacia':[],'Biomédica':[]}
-export const newSession = ():Session=>({alias:'',grade:'5',notes:{},budget:null,preference:'ambas',early:false,concern:'equivocarme',inMind:'',vibes:[],chips:[],plays:[],decisions:0})
-export const jurySession = ():Session=>({...newSession(),grade:'4',notes:Object.fromEntries(courses.map(c=>[c,'B'])),budget:1000,concern:'todos_decidieron',inMind:'Música',plays:games.slice(0,5).map((g,i)=>({id:g.id,rating:([.5,0,1,.5,.5] as const)[i],conduct:.5,actions:([['dataCompare'],['circuitTrace'],['designAudience','designRevise'],['dispatchPlan'],['civicListen']] as Action[][])[i],friction:i===1?'Tener poco margen de prueba':undefined})),decisions:5})
+export const newSession = ():Session=>({alias:'',grade:'5',notes:{},budget:null,tuitionBand:null,institution:'indecisa',preference:'ambas',early:false,concern:'equivocarme',inMind:[],vibes:[],chips:[],plays:[],decisions:0})
+export const jurySession = ():Session=>({...newSession(),grade:'4',notes:Object.fromEntries(courses.map(c=>[c,'B'])),budget:1000,concern:'todos_decidieron',inMind:['Música'],plays:games.slice(0,5).map((g,i)=>({id:g.id,rating:([.5,0,1,.5,.5] as const)[i],conduct:.5,actions:([['dataCompare'],['circuitTrace'],['designAudience','designRevise'],['dispatchPlan'],['civicListen']] as Action[][])[i],friction:i===1?'Tener poco margen de prueba':undefined})),decisions:5})
 export function isTechnical(c:Career){return c.tipo==='Programa técnico'}
 export function money(n:number){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
 export function pension(c:Career){return `S/ ${money(c.pension_mensual_min_soles_ref)}–${money(c.pension_mensual_max_soles_ref)} al mes (ref.)`}
@@ -84,7 +85,7 @@ export function recommend(s:Session, maxYears=Infinity){
       afinidad:{text:preferred?.focus?`Marcaste «${preferred.focus.toLowerCase()}» en ${preferred.title}.`:direct?actionEvidence[direct.actions[0]].text:linked?`${reaction} «${linked.title}».`:s.vibes.includes(c.principal)?`Elegiste el rol ${roles[c.principal].nombre}.`:`Explora actividades de ${roles[c.principal].stat.toLowerCase()}.`,source:linked?.id||'Rol del catálogo'},
       intereses:{text:tags.length?`Coincides en ${tags.slice(0,2).join(' y ')}.`:'Aún no hay intereses compartidos para este camino.',source:'intereses_afines'},
       cursos:{text:s.notes[course]?`Marcaste ${s.notes[course]} en ${course}, un curso relacionado.`:`${course} forma parte de su base escolar.`,source:course},
-      presupuesto:{text:costWarning?`Desde S/ ${money(minimum)} al mes: supera lo que marcaste.`:s.budget===null?'Dejaste el presupuesto abierto.':pension(c),source:'Pensión del catálogo'},
+      presupuesto:{text:costWarning?`Desde S/ ${money(minimum)} al mes: supera lo que marcaste.`:s.tuitionBand==='above'?'Marcaste más de S/ 2,000, con presupuesto abierto.':s.budget===null?'Dejaste el presupuesto abierto.':pension(c),source:'Pensión del catálogo'},
       modalidad:{text:s.preference==='ambas'?'Dejaste ambas modalidades abiertas.':values.modalidad===1?'Coincide con la modalidad que elegiste.':'Es otra modalidad que puedes comparar.',source:'Preferencia'}
     }
     const trace=(Object.keys(values) as Factor[]).map(factor=>({factor,...descriptions[factor],value:values[factor],contribution:values[factor]*factorWeights[factor]}))

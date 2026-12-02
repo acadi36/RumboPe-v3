@@ -11,7 +11,7 @@ import {posterContrast} from '@/lib/study-models'
 
 type FlatId=Exclude<GameId,'J2'|'J4'|'J6'>
 type Option={label:string;effect:string;action?:Action}
-type Round={title:string;prompt:string;options:Option[];many?:number}
+type Round={title:string;prompt:string;options:Option[]}
 const cases:Record<Exclude<FlatId,'J3'>,{title:string;guide:string;rounds:Round[]}>={
   J1:{title:'Sala de monitoreo',guide:'Compara el registro y decide qué revisar.',rounds:[
     {title:'Algo cambió a las 10:00',prompt:'Toca el pico del gráfico o elige una señal.',options:[
@@ -29,16 +29,16 @@ const cases:Record<Exclude<FlatId,'J3'>,{title:string;guide:string;rounds:Round[
       {label:'Comparar con el tramo anterior',effect:'El tramo anterior sirve como referencia para leer el pico.',action:'dataCompare'}
     ]}
   ]},
-  J5:{title:'El caso del taller',guide:'Lee las pistas y plantea cómo repartir el taller.',rounds:[
-    {title:'Dos equipos, un taller',prompt:'Abre dos pistas para entender qué pasó.',many:2,options:[
-      {label:'Versión A',effect:'A reservó primero el taller de la tarde.'},
-      {label:'Versión B',effect:'B dice que sus integrantes solo pueden asistir a esa hora.'},
-      {label:'Regla escrita',effect:'Cada equipo puede reservar un turno por semana.'}
+  J5:{title:'El caso del taller',guide:'Tú organizas el uso del taller para dos equipos.',rounds:[
+    {title:'Primero, escucha y revisa',prompt:'Toca las tres tarjetas. Averigua qué horario sirve a cada equipo.',options:[
+      {label:'Versión A',effect:'Reservamos el taller de 3 a 4 p. m.'},
+      {label:'Versión B',effect:'El turno de 4 a 5 p. m. nos sirve.'},
+      {label:'Regla escrita',effect:'Un turno por equipo. De 4 a 5 está libre.'}
     ]},
-    {title:'Propón una salida',prompt:'Los dos grupos quieren usarlo esta semana.',options:[
-      {label:'Escuchar a ambas partes y buscar dos turnos',effect:'Los equipos pueden comprobar juntos qué horarios les sirven.',action:'civicListen'},
-      {label:'Mantener el orden de reserva',effect:'La reserva es clara, pero el segundo equipo queda pendiente.'},
-      {label:'Ofrecer una fecha nueva al segundo equipo',effect:'La solución depende de que el equipo pueda asistir ese día.'}
+    {title:'Acuerda un horario',prompt:'Cuida la reserva de A y busca un turno viable para B.',options:[
+      {label:'Mantener la reserva de A y confirmar el turno libre con B',effect:'A conserva su reserva. B recibe un turno que sí puede usar.',action:'civicListen'},
+      {label:'Dejar que A use el taller y cerrar el caso',effect:'A conserva su reserva. B queda sin un turno.'},
+      {label:'Dar a B el turno de A sin consultar',effect:'B consigue espacio, pero A pierde una reserva ya confirmada.'}
     ]},
     {title:'Revisa el acuerdo',prompt:'Dos notas nombran horas distintas para la misma reserva.',options:[
       {label:'Comparar ambas notas',effect:'La diferencia debe aclararse antes de cerrar el acuerdo.',action:'civicCompare'},
@@ -88,11 +88,14 @@ export default function MicroGame({id,career,next,decide}:{id:FlatId;career:stri
   function add(action?:Action){if(action)setActions(values=>values.includes(action)?values:[...values,action])}
   function answer(message:string,action?:Action){setFeedback(message);add(action);decide()}
   function open(i:number,option:Option){
-    if(!scene?.many){setSelected([i]);answer(option.effect,option.action);return}
-    if(selected.includes(i)){setSelected(selected.filter(x=>x!==i));setFeedback(undefined);return}
-    const list=[...selected,i].slice(-scene.many)
-    setSelected(list)
-    if(list.length===scene.many){answer('Juntaste dos piezas del caso.',list.includes(0)&&list.includes(1)?'civicCompare':undefined)}
+    if(id==='J5'&&round===0){
+      if(selected.includes(i))return
+      const read=[...selected,i]
+      setSelected(read)
+      if(read.length===scene?.options.length)answer('Ya sabes qué reservó A, cuándo puede B y qué turno está libre.','civicCompare')
+      return
+    }
+    setSelected([i]);answer(option.effect,option.action)
   }
   const invalidate=()=>setFeedback(undefined)
   const proceed=()=>{setSelected([]);setFeedback(undefined);setRound(round+1)}
@@ -105,9 +108,9 @@ export default function MicroGame({id,career,next,decide}:{id:FlatId;career:stri
       {round===0&&<p className="micro-instruction">{collection?.guide||'Compón el anuncio y comprueba qué se lee.'}</p>}
       {scene&&<>
         {id==='J1'&&<Traffic key={round} round={round} selected={selected} pickPeak={()=>open(0,scene.options[0])}/>}
-        {id==='J5'&&<CaseBoard round={round} selected={selected}/>}
-        <p>{scene.prompt}</p>
-        <div className="sim-choices">{scene.options.map((option,i)=><button key={option.label} aria-pressed={selected.includes(i)} onClick={()=>open(i,option)}>{option.label}{selected.includes(i)&&<Check size={16}/>}</button>)}</div>
+        <p className={id==='J5'?'workshop-instruction':undefined}>{scene.prompt}</p>
+        {id==='J5'&&<CaseBoard round={round} selected={selected} clues={round===0?scene.options:[]} open={i=>open(i,scene.options[i])}/>}
+        {(id!=='J5'||round!==0)&&<div className="sim-choices">{scene.options.map((option,i)=><button key={option.label} aria-pressed={selected.includes(i)} onClick={()=>open(i,option)}>{option.label}{selected.includes(i)&&<Check size={16}/>}</button>)}</div>}
       </>}
       {id==='J3'&&<Design round={round} answer={answer} invalidate={invalidate}/>}
       {feedback&&<><div className="sim-signal micro-feedback" role="status">{feedback}</div>

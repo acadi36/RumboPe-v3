@@ -29,3 +29,15 @@ Formato: fecha · decisión · por qué · costo.
 - Qué. J2 usa cinco interruptores y tres encargos. J6 usa dos escenas con respuestas múltiples.
 - Por qué. El tablero enseña el recorrido eléctrico y las escenas contrastan acciones concretas.
 - Costo. La guía usa explicaciones verificadas; el modelo local puede elegir una si está disponible.
+
+### Casting con rangos y ayuda en los retos
+
+- Qué. Preferencia pública o privada, rangos de pensión y hasta tres carreras en mente. Flechas e indicaciones en Logística y pistas tocables en el taller.
+- Por qué. Las pruebas del equipo mostraron dudas sobre el presupuesto y el primer paso de ambos retos.
+- Costo. El máximo del rango sirve para avisos. El catálogo del track no distingue el tipo de institución.
+
+### Menú de seis retos
+
+- Qué. El Casting abre el menú de retos. Cada reto devuelve al menú al terminar o saltar.
+- Por qué. El estudiante elige qué probar y controla cuándo ver sus resultados.
+- Costo. El Wrapped se habilita con un reto completado. Saltar y repetir no inflan el contador.

@@ -3,6 +3,7 @@ import {useMemo,useState} from 'react'
 import {ArrowUpRight,ChartNoAxesColumnIncreasing,Clock3,SlidersHorizontal,ShieldCheck} from 'lucide-react'
 import {byId,games,concernAnswer,isTechnical,money,outside,pension,prefs,recommend,roles,type GameId,type Preference,type Result,type Session} from '@/lib/engine'
 import type {Reading} from '@/lib/reading'
+import {institutionLabels,tuitionBands} from '@/lib/casting-choices'
 import {Back,Emoji,Go} from './UI'
 import {CareerReality} from './CareerReality'
 import {CareerCuriosity,OutsideCuriosities} from './Curiosity'
@@ -33,30 +34,35 @@ function Pair({row,result,s,index,tryRoom}:{row:Row;result:Result;s:Session;inde
   </details>
 }
 export default function Paths({s,reading,back,restart,retry,tryRoom}:{s:Session;reading:Reading|null;back:()=>void;restart:()=>void;retry:()=>void;tryRoom:(id:GameId,career:string)=>void}){
-  const [budget,setBudget]=useState(s.budget)
+  const [tuition,setTuition]=useState({budget:s.budget,tuitionBand:s.tuitionBand})
   const [preference,setPreference]=useState(s.preference)
   const [max,setMax]=useState(Infinity)
-  const view=useMemo(()=>({...s,budget,preference}),[s,budget,preference])
+  const view=useMemo(()=>({...s,...tuition,preference}),[s,tuition,preference])
   const result=useMemo(()=>recommend(view,max),[view,max])
   const [catalogOpen,setCatalogOpen]=useState(false)
   const baseline=useMemo(()=>recommend(s),[s])
   const changed=baseline.top.some((r,i)=>r.career.id!==result.top[i].career.id)
-  const inMind=result.ranked.find(r=>r.career.id===s.inMind)
-  const out=s.inMind?outside[s.inMind]:undefined
+  const inMind=s.inMind.flatMap(id=>result.ranked.filter(r=>r.career.id===id))
+  const outsideChoices=s.inMind.filter(id=>Object.hasOwn(outside,id))
+  const originalAmount=s.tuitionBand===null?s.budget:null
   return <main className="shell paths">
     <Back onClick={back} label="Volver a mi Rumbo"/>
     <div className="paths-hero"><span className="eyebrow"><ChartNoAxesColumnIncreasing size={17}/> TU RUMBO / EXPLORAR</span><h1>Tus caminos<span>.</span></h1><p>Tres opciones para probar, con sus razones y alternativas.</p></div>
-    {result.confidence==='baja'&&<aside className="low-note"><div><b>Tu primer camino aún se está definiendo.</b><p>Estas opciones son un punto de partida.</p></div><button className="quiet" onClick={retry}>Jugar 2 retos más <ArrowUpRight size={17}/></button></aside>}
+    {result.confidence==='baja'&&<aside className="low-note"><div><b>Tu primer camino aún se está definiendo.</b><p>Estas opciones son un punto de partida.</p></div><button className="quiet" onClick={retry}>Probar más retos <ArrowUpRight size={17}/></button></aside>}
     <div className="paths-layout">
       <div className="path-list">{result.top.map((r,i)=><Pair key={r.career.id} row={r} result={result} s={view} tryRoom={tryRoom} index={i+1}/>)}
-      {inMind&&<><h2>La que tenías en mente</h2><Pair row={inMind} result={result} s={view} tryRoom={tryRoom}/></>}
-      {out&&<aside className="outside"><h2>La que tenías en mente</h2><p>{s.inMind} no está en nuestra base de 40 caminos.</p>{out.length?<><p>Explora estas opciones cercanas. Son caminos distintos.</p><ul>{out.map(id=><li key={id}>{byId[id].nombre}</li>)}</ul></>:<p>No tenemos un equivalente cercano. Revisa fuentes oficiales.</p>}</aside>}
+      {inMind.length>0&&<section className="path-list" aria-label="Carreras que tenías en mente"><h2>Las que tenías en mente</h2>{inMind.map(row=><Pair key={row.career.id} row={row} result={result} s={view} tryRoom={tryRoom}/>)}</section>}
+      {outsideChoices.map(name=><aside className="outside" key={name}><h2>La que tenías en mente</h2><p>{name} no está en nuestra base de 40 caminos.</p>{outside[name].length?<><p>Explora estas opciones cercanas. Son caminos distintos.</p><ul>{outside[name].map(id=><li key={id}>{byId[id].nombre}</li>)}</ul></>:<p>No tenemos un equivalente cercano. Revisa fuentes oficiales.</p>}</aside>)}
       <details className="technical-panel"><summary><ShieldCheck size={22}/> ¿Cómo lo supimos?</summary><div className="trace-pack"><h3>Observador</h3><p>{result.played.filter(g=>!g.skipped).length} retos calificados y {s.chips.length} intereses marcados.</p>{result.played.map(g=><p key={g.id}>{g.title}: {g.skipped?'saltado':g.rating>=.75?'me encantó':g.rating>=.25?'estuvo bien':'no tanto'}.</p>)}<h3>Motor determinista</h3>{result.top.map(r=><details key={r.career.id}><summary>{r.career.nombre}</summary>{r.trace.map(t=><p key={t.factor}><strong>{t.factor}</strong> · {Math.round(t.contribution*100)} puntos · {t.source}</p>)}</details>)}<h3>Verificador</h3><p>{reading?.fuente==='ia'?'La redacción coincide con los datos de esta sesión.':'La sesión usa lectura con plantilla.'}</p>{reading?.tachadas.map((line,i)=><div key={i}><del>{line.texto}</del><p>{line.motivo}</p></div>)}<h3>Guardián</h3><p>Respuestas locales. La lectura usa solo datos calculados.</p></div></details>
       <button className="quiet catalog-trigger" aria-expanded={catalogOpen} onClick={()=>setCatalogOpen(!catalogOpen)}>{catalogOpen?'Ocultar':'Explorar'} los 40 caminos <ArrowUpRight size={17}/></button>{catalogOpen&&result.ranked.map(r=><Pair key={r.career.id} row={r} result={result} s={view} tryRoom={tryRoom}/>)}
       <OutsideCuriosities/>
       </div>
       <aside className="lab"><div className="lab-icon"><SlidersHorizontal size={25}/></div><h2>¿Y si…?</h2><p>Compara opciones cambiando una preferencia.</p><label className="field-label" htmlFor="lab-mode">Modalidad</label><select className="field" id="lab-mode" value={preference} onChange={e=>setPreference(e.target.value as Preference)}>{Object.entries(prefs).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
-        <label className="field-label" htmlFor="lab-budget">Presupuesto al mes</label><select className="field" id="lab-budget" value={budget??''} onChange={e=>setBudget(e.target.value===''?null:Number(e.target.value))}><option value="">No sé</option>{[...new Set([0,300,500,800,1000,1200,2000,...(s.budget===null?[]:[s.budget])])].sort((a,b)=>a-b).map(b=><option key={b} value={b}>S/ {money(b)}</option>)}</select>
+        {s.institution!=='indecisa'&&<p>Tipo de institución que prefieres · {institutionLabels[s.institution]}</p>}
+        <label className="field-label" htmlFor="lab-budget">Pensión mensual</label><select className="field" id="lab-budget" value={tuition.tuitionBand??(tuition.budget===null?'unknown':'original')} onChange={e=>{
+          const band=tuitionBands.find(b=>b.id===e.target.value)
+          setTuition({tuitionBand:band?.id??null,budget:band?band.ceiling:originalAmount})
+        }}>{originalAmount!==null&&<option value="original">S/ {money(originalAmount)}</option>}{tuitionBands.map(b=><option key={b.id} value={b.id}>{b.label}</option>)}</select>
         <label className="field-label" htmlFor="lab-years">Duración que prefieres</label><select className="field" id="lab-years" value={String(max)} onChange={e=>setMax(Number(e.target.value))}><option value="Infinity">Cualquier duración</option><option value="3">Hasta 3 años</option><option value="5">Hasta 5 años</option><option value="6">Hasta 6 años</option></select>
         <p className="lab-status" role="status">{changed?'Cambió el orden de tus opciones.':'Los 40 caminos siguen disponibles.'}</p>
         <a className="quiet" href={employment} target="_blank" rel="noreferrer">Fuente oficial de empleo <ArrowUpRight size={16}/></a>

@@ -1,8 +1,7 @@
-import {FileText,Timer} from 'lucide-react'
+import {Check,FileText,Timer} from 'lucide-react'
 
 const visits=[90,100,105,100,300,200,119,105]
 const events=['Campaña publicada','Pico de tráfico','Alerta pendiente']
-const evidence=['A reservó primero.','B solo puede en la tarde.','Un turno por equipo.']
 const times=['09:40','09:45','09:50','09:55','10:00','10:05','10:10','10:15']
 
 export function Traffic({round,selected,pickPeak}:{round:number;selected:number[];pickPeak:()=>void}){
@@ -17,7 +16,7 @@ export function Traffic({round,selected,pickPeak}:{round:number;selected:number[
   </div>
 }
 
-export function CaseBoard({round,selected}:{round:number;selected:number[]}){
+export function CaseBoard({round,selected,clues,open}:{round:number;selected:number[];clues:{label:string;effect:string}[];open:(i:number)=>void}){
   const pick=selected[0]
   if(round===2)return <div className="micro-visual case-board">
     <div className="micro-visual-label"><FileText size={14}/> Dos registros de la misma reserva</div>
@@ -27,10 +26,15 @@ export function CaseBoard({round,selected}:{round:number;selected:number[]}){
     </div>
     <div className="traffic-marker"><span>{pick===undefined?'Falta comparar':pick===0?'Hora contradictoria':'Confirmación solicitada'}</span></div>
   </div>
-  const proposal=pick===0?['Turno por confirmar','Turno por confirmar']:pick===1?['Reserva vigente','Queda pendiente']:['Reserva vigente','Nueva fecha por confirmar']
+  if(round===0)return <div className="micro-visual case-board">
+    <div className="micro-visual-label"><FileText size={14}/> Pistas del taller <span className="workshop-count" aria-live="polite">{selected.length}/{clues.length} leídas</span></div>
+    <div className="workshop-clues">{clues.map(({label,effect},i)=><button type="button" key={label} aria-label={label} aria-describedby={`workshop-clue-${i}`} aria-pressed={selected.includes(i)} onClick={()=>open(i)}>
+      <b>{label}{selected.includes(i)&&<Check size={14} aria-hidden="true"/>}</b><span id={`workshop-clue-${i}`}>{selected.includes(i)?effect:'Toca para leer'}</span>
+    </button>)}</div>
+  </div>
+  const proposal=pick===0?['3 a 4 · Reserva vigente','4 a 5 · Horario acordado']:pick===1?['3 a 4 · Reserva vigente','Sin turno']:['Pierde su reserva','3 a 4 · Turno reasignado']
   return <div className="micro-visual case-board">
-    <div className="micro-visual-label"><FileText size={14}/> {round===0?'Mesa de pruebas':'Acceso al taller'}</div>
-    {round===0?<div className="evidence-tiles">{evidence.map((text,i)=><div key={text} className={selected.includes(i)?'revealed':''}><b>{['Versión A','Versión B','Regla'][i]}</b><span>{selected.includes(i)?text:'Por leer'}</span></div>)}</div>:
-    <div className="evidence-tiles proposal-tiles">{['Equipo A','Equipo B'].map((title,i)=><div key={title} className={pick!==undefined?'revealed':''}><b>{title}</b><span>{pick!==undefined?proposal[i]:'Propuesta pendiente'}</span></div>)}</div>}
+    <div className="micro-visual-label"><FileText size={14}/> Acceso al taller</div>
+    <div className="evidence-tiles proposal-tiles">{['Equipo A','Equipo B'].map((title,i)=><div key={title} className={pick!==undefined?'revealed':''}><b>{title}</b><span>{pick!==undefined?proposal[i]:i===0?'Reservó de 3 a 4':'Puede de 4 a 5'}</span></div>)}</div>
   </div>
 }
