@@ -1,12 +1,23 @@
 # RumboPe
 
-**No la adivines. Pruébala.** RumboPe es un prototipo de orientación vocacional de **JHANIC**, equipo de estudiantes de la UNI, para **HACK[CIS] UNI 2026** (track IA y Educación, reto Manantial). Está dirigido a escolares de 4.º y 5.º y a sus familias. En la encuesta exploratoria del equipo, 5 de los 6 escolares que habían dado un test vocacional dijeron que solo entendieron «más o menos» el porqué.
+**No la adivines. Pruébala.**  
+RumboPe es un orientador vocacional interactivo de **JHANIC** (equipo de estudiantes de la UNI) para **HACK[CIS] UNI 2026** (Track IA y Educación · Sponsor Manantial), dirigido a escolares de 4.º y 5.º de secundaria (15–17 años) y a sus familias.
+
+En lugar de un cuestionario largo con porcentajes sin explicación, el estudiante **juega** retos breves inspirados en situaciones reales y recibe un resumen tipo *Wrapped* con **3 caminos del catálogo (carreras universitarias y técnicas)**, sus requisitos, duración, pensión referencial, salidas laborales y **el porqué exacto** de cada recomendación.
+
+## ¿Qué nos diferencia?
+
+- **Juegas en vez de responder un test:** cinco retos 2D y una misión 3D en primera persona (*Centro de operaciones*) que registran lo que disfrutas y eliges — sin notas de aptitud, sin cronómetro ni *game over*.
+- **IA que redacta y se vigila, pero nunca decide:** un motor determinista en el navegador calcula las afinidades sobre el catálogo cerrado de 40 carreras (`data/carreras.csv`, con 24/27 aciertos en los perfiles dorados P01–P09). Gemini solo redacta la lectura final y un **Verificador anti-alucinación** comprueba cada frase antes de mostrarla; si falla o tarda más de 6 s, entra la plantilla sin romper la experiencia.
+- **Explicación transparente y paridad técnica:** cada camino muestra qué jugadas e intereses lo activaron junto a su carrera **gemela** de la otra modalidad (universitaria ↔ técnica) al mismo nivel visual. El presupuesto informa sin excluir.
+- **Listo para conversar en familia:** exporta una tarjeta PNG para estados y genera un enlace de **Vista familia** (`/familia`) con el resumen y tres preguntas guía para conversar en casa.
+- **Cero datos de menores y cuidado activo:** sin cuentas, sin base de datos y sin analítica de terceros. Todo vive solo en la pestaña (`sessionStorage`) y se borra con un toque. Si el estudiante expresa angustia (chips o texto revisado solo en su dispositivo), se muestra una tarjeta de apoyo con la **Línea 113, opción 5** del MINSA.
 
 ## Probar RumboPe
 
 [Vista previa privada](https://rumbope-jhanic-2026.cutemetal3.chatgpt.site). La vista previa usa lectura con plantilla.
 
-Usa **Modo jurado** para ver el recorrido acelerado con P10, un perfil ficticio que llega con pocas pistas y un interés fuera del catálogo. En **Tus caminos**, abre cualquiera de las tres fichas para ver el porqué, requisitos, duración, pensión referencial, salidas laborales y la gemela de otra modalidad.
+Usa **Modo jurado** para ver el recorrido acelerado con **P10**, un perfil ficticio que llega con pocas pistas y un interés fuera del catálogo (confianza baja en el #1, para demostrar que RumboPe orienta sin forzar certezas). En **Tus caminos**, abre cualquiera de las tres fichas para ver el porqué, requisitos, duración, pensión referencial, salidas laborales y la gemela de otra modalidad.
 
 Para correr el proyecto necesitas Node.js 22 o posterior.
 
