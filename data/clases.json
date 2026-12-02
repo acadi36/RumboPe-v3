@@ -1,0 +1,290 @@
+{
+ "version": "2026-12-01",
+ "nota": "Mapeo validado por consenso (orientador vocacional). Una carrera = 1 clase principal + 0-1 secundaria. Las 40 del CSV, ninguna inventada.",
+ "clases": {
+  "glitch": {
+   "nombre": "Innovador/a",
+   "emoji": "💡",
+   "stat": "Lógica",
+   "vibe": "Entiendes cómo funciona todo por dentro y lo mejoras.",
+   "riasec": "I/R"
+  },
+  "crafter": {
+   "nombre": "Constructor/a",
+   "emoji": "🔧",
+   "stat": "Manos a la obra",
+   "vibe": "Te prende armar, reparar y ver resultados que se tocan.",
+   "riasec": "R"
+  },
+  "creator": {
+   "nombre": "Artista",
+   "emoji": "🎨",
+   "stat": "Creatividad",
+   "vibe": "Creas, cuentas historias y haces que algo se vea increíble.",
+   "riasec": "A"
+  },
+  "carry": {
+   "nombre": "Estratega",
+   "emoji": "🏆",
+   "stat": "Liderazgo",
+   "vibe": "Ves oportunidades, organizas al equipo y mueves recursos.",
+   "riasec": "E"
+  },
+  "support": {
+   "nombre": "Guía",
+   "emoji": "💚",
+   "stat": "Empatía",
+   "vibe": "Te importa que la gente esté bien y la ayudas a avanzar.",
+   "riasec": "S"
+  },
+  "lore": {
+   "nombre": "Analista",
+   "emoji": "🔎",
+   "stat": "Curiosidad",
+   "vibe": "Investigas, notas detalles y ordenas datos.",
+   "riasec": "C/I"
+  }
+ },
+ "carreras": {
+  "C01": {
+   "nombre": "Ingeniería de Sistemas",
+   "principal": "glitch",
+   "secundaria": "lore",
+   "motivo": "tecnología, resolver problemas, analizar sistemas"
+  },
+  "C02": {
+   "nombre": "Ciencia de Datos",
+   "principal": "lore",
+   "secundaria": "glitch",
+   "motivo": "datos e investigar primero, tecnología después"
+  },
+  "C03": {
+   "nombre": "Ingeniería de Software",
+   "principal": "glitch",
+   "secundaria": null,
+   "motivo": "programar, crear aplicaciones"
+  },
+  "C04": {
+   "nombre": "Ciberseguridad",
+   "principal": "glitch",
+   "secundaria": "lore",
+   "motivo": "seguridad digital, investigar, auditoría"
+  },
+  "C05": {
+   "nombre": "Ingeniería Electrónica",
+   "principal": "crafter",
+   "secundaria": "glitch",
+   "motivo": "circuitos, robótica, armar cosas"
+  },
+  "C06": {
+   "nombre": "Ingeniería Industrial",
+   "principal": "carry",
+   "secundaria": "lore",
+   "motivo": "organizar, mejorar procesos, negocios; no es manual"
+  },
+  "C07": {
+   "nombre": "Ingeniería Civil",
+   "principal": "crafter",
+   "secundaria": null,
+   "motivo": "construcción, trabajo de campo, obras"
+  },
+  "C08": {
+   "nombre": "Ingeniería Mecánica",
+   "principal": "crafter",
+   "secundaria": null,
+   "motivo": "máquinas, armar cosas"
+  },
+  "C09": {
+   "nombre": "Ingeniería Ambiental",
+   "principal": "crafter",
+   "secundaria": "lore",
+   "motivo": "campo y naturaleza; investigar, fiscalizar"
+  },
+  "C10": {
+   "nombre": "Ingeniería de Minas",
+   "principal": "crafter",
+   "secundaria": null,
+   "motivo": "campo, naturaleza, máquinas"
+  },
+  "C11": {
+   "nombre": "Medicina Humana",
+   "principal": "support",
+   "secundaria": "lore",
+   "motivo": "ayudar a personas; investigar"
+  },
+  "C12": {
+   "nombre": "Enfermería",
+   "principal": "support",
+   "secundaria": null,
+   "motivo": "salud, ayudar a personas"
+  },
+  "C13": {
+   "nombre": "Psicología",
+   "principal": "support",
+   "secundaria": "lore",
+   "motivo": "escuchar, ayudar; investigar"
+  },
+  "C14": {
+   "nombre": "Odontología",
+   "principal": "support",
+   "secundaria": "crafter",
+   "motivo": "salud; trabajo manual de precisión"
+  },
+  "C15": {
+   "nombre": "Nutrición y Dietética",
+   "principal": "support",
+   "secundaria": null,
+   "motivo": "salud, deporte, alimentación"
+  },
+  "C16": {
+   "nombre": "Administración",
+   "principal": "carry",
+   "secundaria": null,
+   "motivo": "liderar, negocios, organizar"
+  },
+  "C17": {
+   "nombre": "Contabilidad",
+   "principal": "lore",
+   "secundaria": null,
+   "motivo": "orden, números"
+  },
+  "C18": {
+   "nombre": "Economía",
+   "principal": "lore",
+   "secundaria": "carry",
+   "motivo": "analizar datos; banca, sociedad"
+  },
+  "C19": {
+   "nombre": "Marketing",
+   "principal": "carry",
+   "secundaria": "creator",
+   "motivo": "negocios; creatividad y redes sociales"
+  },
+  "C20": {
+   "nombre": "Negocios Internacionales",
+   "principal": "carry",
+   "secundaria": null,
+   "motivo": "negocios, idiomas, comercio exterior"
+  },
+  "C21": {
+   "nombre": "Derecho",
+   "principal": "support",
+   "secundaria": "carry",
+   "motivo": "justicia; debatir y argumentar"
+  },
+  "C22": {
+   "nombre": "Ciencias de la Comunicación",
+   "principal": "creator",
+   "secundaria": null,
+   "motivo": "contar historias, medios, creatividad"
+  },
+  "C23": {
+   "nombre": "Educación",
+   "principal": "support",
+   "secundaria": null,
+   "motivo": "enseñar, ayudar a personas"
+  },
+  "C24": {
+   "nombre": "Trabajo Social",
+   "principal": "support",
+   "secundaria": null,
+   "motivo": "ayudar a personas, comunidad"
+  },
+  "C25": {
+   "nombre": "Arquitectura",
+   "principal": "creator",
+   "secundaria": "crafter",
+   "motivo": "dibujar, diseño; construcción"
+  },
+  "C26": {
+   "nombre": "Diseño Gráfico",
+   "principal": "creator",
+   "secundaria": null,
+   "motivo": "dibujar, creatividad, diseño"
+  },
+  "C27": {
+   "nombre": "Desarrollo de Software",
+   "principal": "glitch",
+   "secundaria": null,
+   "motivo": "programar, crear aplicaciones"
+  },
+  "C28": {
+   "nombre": "Redes y Computación en la Nube",
+   "principal": "glitch",
+   "secundaria": "crafter",
+   "motivo": "redes, tecnología; armar cosas"
+  },
+  "C29": {
+   "nombre": "Soporte de Tecnologías de la Información",
+   "principal": "crafter",
+   "secundaria": "support",
+   "motivo": "reparar equipos; ayudar a personas"
+  },
+  "C30": {
+   "nombre": "Diseño y Desarrollo Web",
+   "principal": "creator",
+   "secundaria": "glitch",
+   "motivo": "diseño y programar a la vez"
+  },
+  "C31": {
+   "nombre": "Electrónica y Automatización Industrial",
+   "principal": "crafter",
+   "secundaria": "glitch",
+   "motivo": "robótica, máquinas, armar cosas"
+  },
+  "C32": {
+   "nombre": "Mecatrónica Automotriz",
+   "principal": "crafter",
+   "secundaria": null,
+   "motivo": "autos, reparar equipos, máquinas"
+  },
+  "C33": {
+   "nombre": "Electricidad Industrial",
+   "principal": "crafter",
+   "secundaria": null,
+   "motivo": "instalaciones, trabajo manual de precisión"
+  },
+  "C34": {
+   "nombre": "Enfermería Técnica",
+   "principal": "support",
+   "secundaria": null,
+   "motivo": "salud, ayudar a personas"
+  },
+  "C35": {
+   "nombre": "Gastronomía",
+   "principal": "creator",
+   "secundaria": "crafter",
+   "motivo": "cocinar con creatividad; emprender; manual"
+  },
+  "C36": {
+   "nombre": "Administración de Empresas (técnica)",
+   "principal": "carry",
+   "secundaria": null,
+   "motivo": "organizar, negocios, emprender"
+  },
+  "C37": {
+   "nombre": "Contabilidad (técnica)",
+   "principal": "lore",
+   "secundaria": null,
+   "motivo": "orden, números"
+  },
+  "C38": {
+   "nombre": "Logística y Operaciones",
+   "principal": "carry",
+   "secundaria": "lore",
+   "motivo": "organizar, resolver problemas, compras"
+  },
+  "C39": {
+   "nombre": "Marketing Digital y Publicidad",
+   "principal": "creator",
+   "secundaria": "carry",
+   "motivo": "redes, creatividad; campañas"
+  },
+  "C40": {
+   "nombre": "Turismo y Hotelería",
+   "principal": "carry",
+   "secundaria": "support",
+   "motivo": "viajar, idiomas; atender personas"
+  }
+ }
+}

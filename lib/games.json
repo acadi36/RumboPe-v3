@@ -1,0 +1,222 @@
+[
+  {
+    "id": "J1",
+    "title": "Sala de monitoreo",
+    "intro": "Compara un pico de tráfico con el registro de eventos.",
+    "asset": "search",
+    "mechanic": "compare",
+    "weights": {
+      "glitch": 1,
+      "lore": 0.4
+    },
+    "tags": [
+      "programar",
+      "resolver problemas",
+      "tecnología",
+      "crear aplicaciones"
+    ],
+    "example": "C02",
+    "signals": [
+      "Comparar mediciones",
+      "Buscar qué falló",
+      "Diseñar otra prueba"
+    ],
+    "careers": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C27",
+      "C28",
+      "C29",
+      "C30",
+      "C09"
+    ],
+    "related": [
+      "C05"
+    ]
+  },
+  {
+    "id": "J2",
+    "title": "Enciende el tablero",
+    "intro": "Mueve cinco interruptores y lleva corriente a dos cargas.",
+    "asset": "bolt",
+    "mechanic": "compare",
+    "weights": {
+      "crafter": 1,
+      "glitch": 0.4
+    },
+    "tags": [
+      "armar cosas",
+      "circuitos",
+      "instalaciones",
+      "redes",
+      "máquinas"
+    ],
+    "example": "C33",
+    "signals": [
+      "Leer curvas",
+      "Comparar escenarios",
+      "Revisar un plano"
+    ],
+    "careers": [
+      "C05",
+      "C07",
+      "C08",
+      "C10",
+      "C25",
+      "C31",
+      "C32",
+      "C33"
+    ],
+    "related": [
+      "C02",
+      "C28",
+      "C06",
+      "C09"
+    ]
+  },
+  {
+    "id": "J3",
+    "title": "Brief del cliente",
+    "intro": "Diseña el anuncio de una muestra y comprueba si se lee.",
+    "asset": "palette",
+    "mechanic": "prototype",
+    "weights": {
+      "creator": 1,
+      "carry": 0.3
+    },
+    "tags": [
+      "diseño",
+      "dibujar",
+      "creatividad",
+      "redes sociales",
+      "contar historias"
+    ],
+    "example": "C26",
+    "signals": [
+      "Componer una pieza",
+      "Ajustar la tipografía",
+      "Probar cómo se ve"
+    ],
+    "careers": [
+      "C19",
+      "C22",
+      "C26",
+      "C39"
+    ],
+    "related": [
+      "C25",
+      "C30",
+      "C40",
+      "C06"
+    ]
+  },
+  {
+    "id": "J4",
+    "title": "Centro de operaciones",
+    "intro": "Dos entregas deben salir con una sola movilidad.",
+    "asset": "search",
+    "mechanic": "plan",
+    "weights": {
+      "carry": 1,
+      "lore": 0.4
+    },
+    "tags": [
+      "negocios",
+      "emprender",
+      "organizar",
+      "números"
+    ],
+    "example": "C38",
+    "signals": [
+      "Planear una ruta",
+      "Ordenar prioridades",
+      "Equilibrar costo y tiempo"
+    ],
+    "careers": [
+      "C16",
+      "C17",
+      "C18",
+      "C20",
+      "C35",
+      "C36",
+      "C37",
+      "C38",
+      "C40",
+      "C06"
+    ],
+    "related": [
+      "C19",
+      "C24"
+    ]
+  },
+  {
+    "id": "J5",
+    "title": "El caso del taller",
+    "intro": "Escucha dos versiones y busca cómo repartir el acceso al taller.",
+    "asset": "heart",
+    "mechanic": "listen",
+    "weights": {
+      "support": 1,
+      "lore": 0.3
+    },
+    "tags": [
+      "ayudar a personas",
+      "escuchar",
+      "salud",
+      "enseñar",
+      "justicia"
+    ],
+    "example": "C23",
+    "signals": [
+      "Escuchar dos versiones",
+      "Leer un acuerdo",
+      "Negociar un siguiente paso"
+    ],
+    "careers": [
+      "C21",
+      "C23",
+      "C24"
+    ],
+    "related": [
+      "C13",
+      "C15",
+      "C40"
+    ]
+  },
+  {
+    "id": "J6",
+    "title": "Estás ahí",
+    "intro": "Decide cómo ayudar en una cena y antes de una exposición.",
+    "asset": "heart",
+    "mechanic": "verify",
+    "weights": {
+      "support": 1,
+      "lore": 0.4
+    },
+    "tags": [
+      "salud",
+      "ayudar a personas",
+      "escuchar"
+    ],
+    "example": "C34",
+    "signals": [
+      "Revisar una ficha",
+      "Conectar datos del caso",
+      "Coordinar con el equipo"
+    ],
+    "careers": [
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C34"
+    ],
+    "related": [
+      "C23",
+      "C24"
+    ]
+  }
+]
